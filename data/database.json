@@ -1,0 +1,83 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "username_giddy",
+      "password": "password_giddy@123",
+      "role": "admin",
+      "name": "Giddy"
+    },
+    {
+      "id": 2,
+      "username": "username_mark",
+      "password": "password_mark@12345",
+      "role": "member",
+      "name": "Mark"
+    },
+    {
+      "id": 3,
+      "username": "username_ragna",
+      "password": "pasword_ragna@1234",
+      "role": "member",
+      "name": "Ragna"
+    }
+  ],
+  "savings": [
+    {
+      "id": 1,
+      "userId": 1,
+      "amount": 1000,
+      "date": "2024-01-04",
+      "type": "deposit"
+    },
+    {
+      "id": 2,
+      "userId": 2,
+      "amount": 1000,
+      "date": "2024-01-02",
+      "type": "deposit"
+    },
+    {
+      "id": 3,
+      "userId": 3,
+      "amount": 1000,
+      "date": "2024-01-03",
+      "type": "deposit"
+    },
+    {
+      "id": 6,
+      "userId": 3,
+      "amount": 300,
+      "date": "2026-01-20",
+      "type": "deposit"
+    }
+  ],
+  "investments": [
+    {
+      "id": 1,
+      "name": "Safaricom Shares",
+      "amount": 1600,
+      "date": "2024-01-10",
+      "currentValue": 2600,
+      "userId": null
+    },
+    {
+      "id": 2,
+      "name": "kcb",
+      "amount": 1500,
+      "date": "2025-05-20",
+      "currentValue": 3500,
+      "userId": null
+    }
+  ],
+  "loans": [
+    {
+      "id": 1,
+      "userId": 2,
+      "amount": 500,
+      "date": "2026-01-21",
+      "interestRate": 2,
+      "status": "active"
+    }
+  ]
+}

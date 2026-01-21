@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kumbavu Savings | Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <!-- Note: FontAwesome kit might need a real key, using CDN in dashboard if needed or simplified icons -->
+</head>
+
+<body class="flex items-center justify-center">
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="glass glass-panel animate-scale-in"
+        style="padding: 2.5rem; width: 90%; max-width: 400px; text-align: center;">
+        <div style="margin-bottom: 2rem;">
+            <div style="font-size: 3.5rem; margin-bottom: 1rem; animation: float 6s ease-in-out infinite;">💰</div>
+            <h1>Kumbavu Savings</h1>
+            <p class="text-muted">Welcome back! Please login to your account.</p>
+        </div>
+
+        <form id="loginForm" class="grid gap-4">
+            <div class="animate-fade-in stagger-1">
+                <input type="text" id="username" placeholder="Username" required>
+            </div>
+            <div class="animate-fade-in stagger-2">
+                <input type="password" id="password" placeholder="Password" required>
+            </div>
+            <div class="animate-fade-in stagger-3">
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    Login
+                </button>
+            </div>
+        </form>
+        <p id="errorMsg" style="color: #ef4444; margin-top: 1rem; font-size: 0.9rem; display: none;"></p>
+    </div>
+
+    <script src="js/auth.js"></script>
+</body>
+
+</html>

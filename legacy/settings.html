@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Kumbavu zangu investments</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="logo">Kumbavu zangu</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="contributions.html">Contributions</a></li>
+                <li><a href="transactions.html">Transactions</a></li>
+                <li><a href="settings.html" class="active">Settings</a></li>
+            </ul>
+            <div class="user-info">
+                <span class="user-name" id="userName">User</span>
+                <span class="user-role" id="userRole">Member</span>
+                <button class="btn btn-sm btn-secondary" id="logoutBtn">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="dashboard-container container">
+        <div class="page-header">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-description">Manage your account and group preferences</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+            <!-- Profile Side -->
+            <div>
+                <div class="card mb-4" style="text-align: center;">
+                    <div
+                        style="width: 100px; height: 100px; background-color: var(--primary-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2.5rem; font-weight: 700; margin: 0 auto 1rem;">
+                        <span id="userInitials">U</span>
+                    </div>
+                    <h3 id="profileName">User Name</h3>
+                    <p class="card-subtitle" id="profileEmail">user@example.com</p>
+                    <div class="badge badge-info mt-2" id="profileRole">Member</div>
+                </div>
+
+                <div class="card">
+                    <ul style="list-style: none; padding: 0;">
+                        <li class="mb-3">
+                            <div style="font-weight: 600; font-size: 0.875rem;">Joined Date</div>
+                            <div id="joinedDate" style="color: var(--text-gray);">Jan 1, 2024</div>
+                        </li>
+                        <li class="mb-3">
+                            <div style="font-weight: 600; font-size: 0.875rem;">Group Membership</div>
+                            <div style="color: var(--text-gray);">Kumbavu zangu investments</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div>
+                <!-- Security Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Security</h3>
+                        <p class="card-subtitle">Change your password to keep your account secure</p>
+                    </div>
+                    <form id="changePasswordForm">
+                        <div class="form-group">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <input type="password" id="currentPassword" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" id="newPassword" class="form-input" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" class="form-input" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Password</button>
+                    </form>
+                </div>
+
+                <!-- Group Settings (Admin Only) -->
+                <div id="adminSettings" class="card mb-4 hidden">
+                    <div class="card-header">
+                        <h3 class="card-title">Group Administration</h3>
+                        <p class="card-subtitle">Management tools for Giddy only</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Group Name</label>
+                        <input type="text" value="Kumbavu zangu investments" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Currency Display</label>
+                        <select class="form-select">
+                            <option value="KSH">Kenyan Shilling (KSH)</option>
+                            <option value="USD">US Dollar (USD)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary">Save Group Settings</button>
+
+                    <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+                        <h4 style="color: var(--danger-red);">Danger Zone</h4>
+                        <p class="card-subtitle">Actions that cannot be undone</p>
+                        <button class="btn btn-danger btn-sm mt-2" onclick="resetAllData()">Reset All Group
+                            Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="data/initial-data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/savings.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            initAuthenticatedPage();
+            loadSettingsData();
+
+            document.getElementById('changePasswordForm').addEventListener('submit', handlePasswordChangeForm);
+        });
+
+        function loadSettingsData() {
+            const user = getCurrentUser();
+            const allUsers = getAllUsers();
+            const fullUser = allUsers.find(u => u.id === user.id);
+
+            document.getElementById('profileName').textContent = fullUser.name;
+            document.getElementById('profileEmail').textContent = fullUser.email;
+            document.getElementById('profileRole').textContent = fullUser.role.toUpperCase();
+            document.getElementById('userInitials').textContent = fullUser.name.charAt(0).toUpperCase();
+            document.getElementById('joinedDate').textContent = formatDateShort(fullUser.joinedDate || new Date());
+
+            if (isAdmin()) {
+                document.getElementById('adminSettings').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+
+</html>

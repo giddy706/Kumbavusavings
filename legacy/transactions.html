@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History - Kumbavu zangu investments</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="logo">Kumbavu zangu</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="contributions.html">Contributions</a></li>
+                <li><a href="transactions.html" class="active">Transactions</a></li>
+                <li><a href="settings.html">Settings</a></li>
+            </ul>
+            <div class="user-info">
+                <span class="user-name" id="userName">User</span>
+                <span class="user-role" id="userRole">Member</span>
+                <button class="btn btn-sm btn-secondary" id="logoutBtn">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="dashboard-container container">
+        <div class="page-header flex-between">
+            <div>
+                <h1 class="page-title">Transaction History</h1>
+                <p class="page-description">Complete log of all group financial activities</p>
+            </div>
+            <div>
+                <button id="exportBtn" class="btn btn-secondary btn-sm">Export to CSV</button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem;">
+                <div class="form-group mb-0">
+                    <input type="text" id="searchInput" class="form-input" placeholder="Search transactions...">
+                </div>
+                <div class="form-group mb-0">
+                    <select id="memberFilter" class="form-select">
+                        <option value="all">All Members</option>
+                        <option value="user_giddy">Giddy</option>
+                        <option value="user_mark">Mark</option>
+                        <option value="user_ragnar">Ragnar</option>
+                    </select>
+                </div>
+                <div class="form-group mb-0">
+                    <select id="typeFilter" class="form-select">
+                        <option value="all">All Types</option>
+                        <option value="deposit">Deposits</option>
+                        <option value="withdrawal">Withdrawals</option>
+                    </select>
+                </div>
+                <div class="form-group mb-0">
+                    <select id="statusFilter" class="form-select">
+                        <option value="all">All Statuses</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Member</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th class="text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTableBody">
+                        <!-- Content loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="hidden" style="text-align: center; padding: 3rem; color: var(--text-gray);">
+                <p>No transactions found matching your criteria</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="data/initial-data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/savings.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            initAuthenticatedPage();
+            renderTransactions();
+            setupFilters();
+        });
+
+        function renderTransactions() {
+            const transactions = getAllTransactions();
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const memberFilter = document.getElementById('memberFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            const filtered = transactions.filter(t => {
+                const matchesSearch = t.description.toLowerCase().includes(searchTerm) ||
+                    t.userName.toLowerCase().includes(searchTerm);
+                const matchesMember = memberFilter === 'all' || t.userId === memberFilter;
+                const matchesType = typeFilter === 'all' || t.type === typeFilter;
+                const matchesStatus = statusFilter === 'all' || (t.status || 'completed') === statusFilter;
+
+                return matchesSearch && matchesMember && matchesType && matchesStatus;
+            });
+
+            const tableBody = document.getElementById('transactionsTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tableBody.innerHTML = filtered.map(t => `
+        <tr>
+          <td>${formatDate(t.date)}</td>
+          <td style="font-weight: 500; color: var(--text-dark);">${t.userName}</td>
+          <td>${t.description}</td>
+          <td>
+            <span class="badge ${t.type === 'deposit' ? 'badge-info' : 'badge-warning'}">
+              ${t.type.charAt(0).toUpperCase() + t.type.slice(1)}
+            </span>
+          </td>
+          <td>
+            <span class="badge ${getStatusBadge(t.status || 'completed')}">
+              ${(t.status || 'completed').toUpperCase()}
+            </span>
+          </td>
+          <td class="text-right ${t.type === 'deposit' ? 'positive' : 'negative'}" style="font-weight: 700;">
+            ${t.type === 'deposit' ? '+' : '-'}${formatCurrency(t.amount)}
+          </td>
+        </tr>
+      `).join('');
+        }
+
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'completed':
+                case 'approved': return 'badge-success';
+                case 'pending': return 'badge-warning';
+                case 'rejected': return 'badge-danger';
+                default: return 'badge-info';
+            }
+        }
+
+        function setupFilters() {
+            const inputs = ['searchInput', 'memberFilter', 'typeFilter', 'statusFilter'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener('input', () => {
+                    if (id === 'searchInput') {
+                        debounce(renderTransactions, 300)();
+                    } else {
+                        renderTransactions();
+                    }
+                });
+            });
+
+            document.getElementById('exportBtn').addEventListener('click', () => {
+                showAlert('CSV Export started. Check your downloads folder.', 'success');
+            });
+        }
+    </script>
+</body>
+
+</html>

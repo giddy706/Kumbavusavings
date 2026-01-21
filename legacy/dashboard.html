@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Kumbavu zangu investments</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <nav class="navbar">
+      <a href="dashboard.html" class="logo">Kumbavu zangu</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="contributions.html">Contributions</a></li>
+        <li><a href="transactions.html">Transactions</a></li>
+        <li><a href="settings.html">Settings</a></li>
+      </ul>
+      <div class="user-info">
+        <span class="user-name" id="userName">User</span>
+        <span class="user-role" id="userRole">Member</span>
+        <button class="btn btn-sm btn-secondary" id="logoutBtn">Logout</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="dashboard-container container">
+    <div class="page-header">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-description">Overview of group savings and your contributions</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Group Savings</div>
+        <div class="stat-value" id="totalSavings">KSH 0.00</div>
+        <div class="stat-description">Combined savings of all members</div>
+      </div>
+
+      <div class="stat-card secondary">
+        <div class="stat-label">Your Balance</div>
+        <div class="stat-value" id="userBalance">KSH 0.00</div>
+        <div class="stat-description">Your personal contribution</div>
+      </div>
+
+      <div class="stat-card secondary">
+        <div class="stat-label">Your Contribution</div>
+        <div class="stat-value" id="userPercentage">0%</div>
+        <div class="stat-description">Percentage of total savings</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions & Recent Transactions -->
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: 2rem;">
+      <!-- Add Savings Form -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Add Savings</h3>
+          <p class="card-subtitle">Contribute to group savings</p>
+        </div>
+
+        <form id="addSavingsForm">
+          <div class="form-group">
+            <label for="savingsAmount" class="form-label">Amount (KSH)</label>
+            <input 
+              type="number" 
+              id="savingsAmount" 
+              class="form-input" 
+              placeholder="Enter amount"
+              min="1"
+              step="0.01"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="savingsDescription" class="form-label">Description (Optional)</label>
+            <input 
+              type="text" 
+              id="savingsDescription" 
+              class="form-input" 
+              placeholder="e.g., Monthly contribution"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Add Savings
+          </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+          <button class="btn btn-secondary" id="withdrawalBtn" style="width: 100%;">
+            Request Withdrawal
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Recent Transactions</h3>
+          <p class="card-subtitle">Latest group activity</p>
+        </div>
+
+        <div id="recentTransactions">
+          <p style="text-align: center; color: var(--text-gray); padding: 2rem;">
+            No transactions yet
+          </p>
+        </div>
+
+        <div style="margin-top: 1rem; text-align: center;">
+          <a href="transactions.html" class="btn btn-secondary btn-sm">View All Transactions</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Approvals (Admin Only) -->
+    <div id="pendingApprovalsSection" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Pending Withdrawal Approvals</h3>
+          <p class="card-subtitle">Review and approve withdrawal requests</p>
+        </div>
+        <div id="pendingApprovals"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Withdrawal Modal -->
+  <div id="withdrawalModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Request Withdrawal</h3>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+
+      <form id="withdrawalForm">
+        <div class="form-group">
+          <label for="withdrawalAmount" class="form-label">Amount (KSH)</label>
+          <input 
+            type="number" 
+            id="withdrawalAmount" 
+            class="form-input" 
+            placeholder="Enter amount"
+            min="1"
+            step="0.01"
+            required
+          >
+          <p style="font-size: 0.875rem; color: var(--text-gray); margin-top: 0.5rem;">
+            Available balance: <strong id="availableBalance">KSH 0.00</strong>
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="withdrawalDescription" class="form-label">Reason (Optional)</label>
+          <textarea 
+            id="withdrawalDescription" 
+            class="form-textarea" 
+            placeholder="Reason for withdrawal"
+          ></textarea>
+        </div>
+
+        <div class="alert alert-info">
+          <strong>Note:</strong> Withdrawal requests require admin approval before processing.
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" class="btn btn-secondary" id="cancelWithdrawal" style="flex: 1;">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">
+            Submit Request
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="data/initial-data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/savings.js"></script>
+  <script>
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      initAuthenticatedPage();
+      loadDashboardData();
+      setupEventListeners();
+    });
+
+    function loadDashboardData() {
+      const user = getCurrentUser();
+      const groupInfo = getGroupInfo();
+      const totalSavings = calculateTotalSavings();
+      
+      // Update stats
+      document.getElementById('totalSavings').textContent = formatCurrency(totalSavings);
+      document.getElementById('userBalance').textContent = formatCurrency(user.balance);
+      
+      const percentage = totalSavings > 0 ? ((user.balance / totalSavings) * 100).toFixed(1) : 0;
+      document.getElementById('userPercentage').textContent = percentage + '%';
+      
+      // Load recent transactions
+      loadRecentTransactions();
+      
+      // Show pending approvals for admin
+      if (isAdmin()) {
+        loadPendingApprovals();
+      }
+    }
+
+    function loadRecentTransactions() {
+      const transactions = getAllTransactions().slice(0, 5);
+      const container = document.getElementById('recentTransactions');
+      
+      if (transactions.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--text-gray); padding: 2rem;">No transactions yet</p>';
+        return;
+      }
+      
+      container.innerHTML = transactions.map(t => `
+        <div class="transaction-item">
+          <div class="transaction-details">
+            <div class="transaction-type">${t.userName} - ${t.type === 'deposit' ? 'Deposit' : 'Withdrawal'}</div>
+            <div class="transaction-meta">
+              ${formatDate(t.date)} • ${t.description}
+              ${t.status === 'pending' ? '<span class="badge badge-warning">Pending</span>' : ''}
+              ${t.status === 'rejected' ? '<span class="badge badge-danger">Rejected</span>' : ''}
+            </div>
+          </div>
+          <div class="transaction-amount ${t.type === 'deposit' ? 'positive' : 'negative'}">
+            ${t.type === 'deposit' ? '+' : '-'}${formatCurrency(t.amount)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadPendingApprovals() {
+      const pending = getPendingWithdrawals();
+      
+      if (pending.length === 0) {
+        return;
+      }
+      
+      const section = document.getElementById('pendingApprovalsSection');
+      const container = document.getElementById('pendingApprovals');
+      
+      section.classList.remove('hidden');
+      
+      container.innerHTML = pending.map(t => `
+        <div class="transaction-item">
+          <div class="transaction-details">
+            <div class="transaction-type">${t.userName} - Withdrawal Request</div>
+            <div class="transaction-meta">
+              ${formatDate(t.date)} • ${t.description}<br>
+              Amount: <strong>${formatCurrency(t.amount)}</strong>
+            </div>
+          </div>
+          <div class="flex gap-1">
+            <button class="btn btn-sm btn-success" onclick="handleApproval('${t.id}', true)">
+              Approve
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="handleApproval('${t.id}', false)">
+              Reject
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleApproval(transactionId, approve) {
+      const result = approve ? approveWithdrawal(transactionId) : rejectWithdrawal(transactionId);
+      
+      if (result.success) {
+        showAlert(result.message, 'success');
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        showAlert(result.message, 'error');
+      }
+    }
+
+    function setupEventListeners() {
+      const user = getCurrentUser();
+      
+      // Add savings form
+      const addSavingsForm = document.getElementById('addSavingsForm');
+      addSavingsForm.addEventListener('submit', handleAddSavingsForm);
+      
+      // Withdrawal modal
+      const withdrawalBtn = document.getElementById('withdrawalBtn');
+      const withdrawalModal = document.getElementById('withdrawalModal');
+      const closeModal = document.getElementById('closeModal');
+      const cancelWithdrawal = document.getElementById('cancelWithdrawal');
+      const withdrawalForm = document.getElementById('withdrawalForm');
+      
+      withdrawalBtn.addEventListener('click', () => {
+        document.getElementById('availableBalance').textContent = formatCurrency(user.balance);
+        withdrawalModal.classList.add('active');
+      });
+      
+      closeModal.addEventListener('click', () => {
+        withdrawalModal.classList.remove('active');
+      });
+      
+      cancelWithdrawal.addEventListener('click', () => {
+        withdrawalModal.classList.remove('active');
+      });
+      
+      withdrawalForm.addEventListener('submit', handleWithdrawalForm);
+      
+      // Close modal on outside click
+      withdrawalModal.addEventListener('click', (e) => {
+        if (e.target === withdrawalModal) {
+          withdrawalModal.classList.remove('active');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
